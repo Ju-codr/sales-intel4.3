@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ENENSYS · Sales Intelligence</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="style.css?v=15.1.0" />
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <img src="logo.png" alt="ENENSYS" class="auth-logo-img" />
+      <div class="auth-logo-name">ENENSYS</div>
+      <div class="auth-logo-tagline">Sales Intelligence</div>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="auth-error"   class="alert alert-error"   style="display:none"></div>
+    <div id="auth-success" class="alert alert-success" style="display:none"></div>
+    <div id="tab-login">
+      <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="your@enensys.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary btn-full" id="btn-login" onclick="login()">Sign In</button>
+    </div>
+    <div id="tab-register" style="display:none">
+      <div class="form-group"><label>Full Name</label><input type="text" id="reg-name" placeholder="John Smith" /></div>
+      <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="your@enensys.com" /></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Min. 8 characters" /></div>
+      <button class="btn btn-primary btn-full" id="btn-register" onclick="register()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="ENENSYS" class="sidebar-logo-img" />
+        <div>
+          <div class="sidebar-logo-name">ENENSYS</div>
+          <div class="sidebar-logo-sub">Sales Intel</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item" id="nav-today" onclick="showPage('today')">
+          <span class="nav-icon"><i class="ti ti-home"></i></span> Today
+        </div>
+        <div class="nav-item active" id="nav-reports" onclick="showPage('reports');loadReports()">
+          <span class="nav-icon"><i class="ti ti-file-text"></i></span> Reports
+        </div>
+        <div class="nav-item" id="nav-companies" onclick="showPage('companies')">
+          <span class="nav-icon"><i class="ti ti-building"></i></span> Companies <span id="companies-count" class="nav-count"></span>
+        </div>
+        <div class="nav-item" id="nav-pipeline" onclick="showPage('pipeline')">
+          <span class="nav-icon"><i class="ti ti-layout-kanban"></i></span> Pipeline
+        </div>
+        <div class="nav-item" id="nav-stats" onclick="showPage('stats')">
+          <span class="nav-icon"><i class="ti ti-chart-bar"></i></span> Stats
+        </div>
+        <div class="nav-item" id="nav-alerts" onclick="showPage('alerts')">
+          <span class="nav-icon"><i class="ti ti-bell"></i></span> Market Watch <span id="alerts-badge" class="alerts-badge" style="display:none">0</span>
+        </div>
+
+        <div class="nav-divider"></div>
+        <div class="nav-item nav-item-primary" id="nav-new-report" onclick="showPage('new-report')">
+          <span class="nav-icon"><i class="ti ti-plus"></i></span> New Report
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <!-- Quick tools row -->
+        <div class="sidebar-tools">
+          <button class="stool" onclick="openQuickNote()" title="Quick note (Q)"><i class="ti ti-note"></i></button>
+          <button class="stool" onclick="toggleDemoMenu(event)" title="Démos"><i class="ti ti-flask"></i></button>
+          <button class="stool" onclick="toggleDarkMode()" title="Thème"><i class="ti ti-moon" id="dark-icon"></i></button>
+        </div>
+        <!-- Demo menu (hidden) -->
+        <div id="demo-menu" class="demo-menu" style="display:none">
+          <div class="demo-menu-title">Charger une démo</div>
+          <div class="demo-opt" onclick="injectDemoReport();toggleDemoMenu()">🧪 Benoit · ccBOX</div>
+          <div class="demo-opt" onclick="injectSwissTo12();toggleDemoMenu()">🛰️ SwissTo12 · T&M</div>
+          <div class="demo-menu-title" style="margin-top:8px">Nilesat · StarStream (niveaux)</div>
+          <div class="demo-opt" onclick="injectNilesatDemo('basic');toggleDemoMenu()">🥉 Basic</div>
+          <div class="demo-opt" onclick="injectNilesatDemo('medium');toggleDemoMenu()">🥈 Medium</div>
+          <div class="demo-opt" onclick="injectNilesatDemo('high');toggleDemoMenu()">🥇 High</div>
+          <div class="demo-opt" onclick="injectNilesatDemo('max');toggleDemoMenu()">💎 Max</div>
+          <div class="demo-menu-title" style="margin-top:8px">Kaliski ccBOX (niveaux)</div>
+          <div class="demo-opt" onclick="injectKaliskiDemo('basic');toggleDemoMenu()">🥉 Basic</div>
+          <div class="demo-opt" onclick="injectKaliskiDemo('medium');toggleDemoMenu()">🥈 Medium</div>
+          <div class="demo-opt" onclick="injectKaliskiDemo('high');toggleDemoMenu()">🥇 High</div>
+          <div class="demo-opt" onclick="injectKaliskiDemo('max');toggleDemoMenu()">💎 Max</div>
+        </div>
+        <div class="sidebar-user">
+          <div class="sidebar-user-avatar" id="sidebar-avatar">?</div>
+          <span id="sidebar-username">User</span>
+          <button class="signout-btn-icon" onclick="logout()" title="Sign out"><i class="ti ti-logout"></i></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main" id="main-area">
+      <!-- Topbar -->
+      <div class="topbar-bar">
+        <div id="breadcrumb" class="breadcrumb" style="display:none"></div>
+        <div class="topbar-right">
+          <button id="btn-dark" class="btn btn-sm" onclick="toggleDarkMode()" title="Toggle dark mode" style="font-size:13px">🌙</button>
+          <button id="btn-focus" class="btn btn-sm" onclick="toggleFocusMode()" title="F — focus mode" style="font-size:11px">⊡ Focus</button>
+        </div>
+      </div>
+
+      <!-- TODAY -->
+      <div class="page" id="page-today">
+        <div class="page-header">
+          <div><div class="page-title" id="today-greeting">Bonjour 👋</div><div class="page-subtitle" id="today-date"></div></div>
+          <button class="btn btn-primary" onclick="showPage('new-report')"><i class="ti ti-plus"></i> New Report</button>
+        </div>
+        <div id="today-content"></div>
+      </div>
+
+      <!-- MY REPORTS -->
+      <div class="page active" id="page-reports">
+        <div class="page-header">
+          <div>
+            <div class="page-title">My Reports</div>
+            <div class="page-subtitle">MEDDPICC + SPIN sales intelligence</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <!-- View toggle: list / cards / grid -->
+            <div class="view-toggle-group">
+              <button class="view-toggle-btn active" id="vtb-list" onclick="setView('list')" title="List view">☰</button>
+              <button class="view-toggle-btn" id="vtb-cards" onclick="setView('cards')" title="Card view">⊞</button>
+              <button class="view-toggle-btn" id="vtb-grid" onclick="setView('grid')" title="Large grid">▦</button>
+            </div>
+            <button class="btn btn-sm" onclick="showPage('trash')">🗑</button>
+            <button class="btn btn-primary" onclick="showPage('new-report')">✦ New Report</button>
+          </div>
+        </div>
+
+        <!-- Owner tabs (B) -->
+        <div id="owner-tabs" class="owner-tabs-row" style="margin-bottom:12px"></div>
+
+        <!-- Search -->
+        <div class="search-wrap" style="margin-bottom:14px">
+          <i class="ti ti-search search-icon" aria-hidden="true"></i>
+          <input type="text" id="search-reports" placeholder="Search by name, company, country... (press / to focus)" oninput="filterReports()" />
+        </div>
+
+        <!-- Pills filters -->
+        <div class="filter-pills-wrap">
+          <div class="filter-pills-row">
+            <span class="filter-pills-label">Stage</span>
+            <div class="pills" id="pills-stage">
+              <div class="pill active" data-val="" onclick="setPill(this,'stage')">All</div>
+              <div class="pill stage-prospecting" data-val="prospecting" onclick="setPill(this,'stage')">Prospecting</div>
+              <div class="pill stage-qualification" data-val="qualification" onclick="setPill(this,'stage')">Qualification</div>
+              <div class="pill stage-demo" data-val="demo" onclick="setPill(this,'stage')">Demo</div>
+              <div class="pill stage-proposal" data-val="proposal" onclick="setPill(this,'stage')">Proposal</div>
+              <div class="pill stage-negotiation" data-val="negotiation" onclick="setPill(this,'stage')">Negotiation</div>
+              <div class="pill stage-won" data-val="closed_won" onclick="setPill(this,'stage')">Won ✓</div>
+              <div class="pill stage-lost" data-val="closed_lost" onclick="setPill(this,'stage')">Lost</div>
+            </div>
+          </div>
+          <div class="filter-pills-row">
+            <span class="filter-pills-label">Vertical</span>
+            <div class="pills" id="pills-vertical">
+              <div class="pill active" data-val="" onclick="setPill(this,'vertical')">All</div>
+              <div class="pill" data-val="Critical Communications" onclick="setPill(this,'vertical')">Critical Comms</div>
+              <div class="pill" data-val="Satellite Networks" onclick="setPill(this,'vertical')">Satellite</div>
+              <div class="pill" data-val="Terrestrial Networks" onclick="setPill(this,'vertical')">Terrestrial</div>
+              <div class="pill" data-val="Streaming" onclick="setPill(this,'vertical')">Streaming</div>
+              <div class="pill" data-val="Defence &amp; Space" onclick="setPill(this,'vertical')">Defence &amp; Space</div>
+              <div class="pill" data-val="Test &amp; Monitoring" onclick="setPill(this,'vertical')">Test &amp; Monitoring</div>
+            </div>
+          </div>
+
+          <div class="filter-pills-row">
+            <span class="filter-pills-label">Show</span>
+            <div class="pills" id="pills-show">
+              <div class="pill active" data-val="active" onclick="setPill(this,'show')">Active</div>
+              <div class="pill" data-val="pinned" onclick="setPill(this,'show')">⭐ Pinned</div>
+              <div class="pill" data-val="archived" onclick="setPill(this,'show')">Archived</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sort + count bar -->
+        <div class="sort-count-bar">
+          <span id="reports-count" class="reports-count"></span>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:11px;color:var(--color-text-tertiary)">Sort by</span>
+            <div class="pills" style="gap:4px">
+              <div class="pill pill-sm active" data-val="date" onclick="setSort(this,'date')">Date</div>
+              <div class="pill pill-sm" data-val="name" onclick="setSort(this,'name')">Name</div>
+              <div class="pill pill-sm" data-val="score" onclick="setSort(this,'score')">Score</div>
+              <div class="pill pill-sm" data-val="stage" onclick="setSort(this,'stage')">Stage</div>
+            </div>
+            <button class="sort-dir-btn" id="sort-dir-btn" onclick="toggleSortDir()" title="Toggle sort direction">↓</button>
+          </div>
+        </div>
+
+        <!-- Follow-ups due widget -->
+        <div id="followup-widget" style="display:none"></div>
+
+        <div id="reports-list"></div>
+      </div>
+
+      <!-- TRASH -->
+      <div class="page" id="page-trash">
+        <div class="back-link" onclick="showPage('reports')">← Back to Reports</div>
+        <div class="page-header">
+          <div><div class="page-title">🗑 Trash</div><div class="page-subtitle">Deleted reports — restore or permanently delete</div></div>
+        </div>
+        <div id="trash-list"></div>
+      </div>
+
+      <!-- PIPELINE KANBAN -->
+      <div class="page" id="page-pipeline">
+        <div class="page-header">
+          <div><div class="page-title">Pipeline</div><div class="page-subtitle" id="pipeline-subtitle">Drag reports between stages</div></div>
+          <button class="btn btn-primary" onclick="showPage('new-report')">✦ New Report</button>
+        </div>
+        <div id="kanban-board" class="kanban-board"></div>
+      </div>
+
+      <!-- MARKET WATCH / ALERTS -->
+      <div class="page" id="page-alerts">
+        <div class="page-header">
+          <div><div class="page-title">🔔 Market Watch</div><div class="page-subtitle">Intelligence alerts on your pinned prospects</div></div>
+          <button class="btn btn-sm" onclick="clearAllAlerts()">Clear all</button>
+          <button class="btn btn-primary" id="btn-scan-market" onclick="scanMarket()">⟳ Scan Now</button>
+        </div>
+        <div class="watch-info">
+          <span class="watch-info-icon">ℹ</span>
+          <span>Market Watch scans <strong>pinned prospects</strong> (⭐) for: leadership changes, funding rounds, tenders/RFPs, M&A activity, tech projects, partnerships, and regulatory changes. Pin reports to add them to the watchlist.</span>
+        </div>
+        <div id="scan-progress" style="display:none;margin-bottom:16px">
+          <div class="loading-text" id="scan-step" style="color:var(--green-dark)">● Scanning...</div>
+          <div class="progress-bar" style="background:#eee"><div class="progress-fill" id="scan-fill" style="width:5%"></div></div>
+        </div>
+        <div id="alerts-list"></div>
+      </div>
+
+      <!-- COMPANY VIEW -->
+      <div class="page" id="page-company-view">
+        <div class="back-link" onclick="showPage('companies')">← Toutes les entreprises</div>
+        <div id="company-content"></div>
+      </div>
+
+      <!-- COMPANIES LIST -->
+      <div class="page" id="page-companies">
+        <div class="page-header">
+          <div><div class="page-title">🏢 Companies</div><div class="page-subtitle" id="companies-subtitle">Comptes entreprise</div></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="text" id="companies-search" placeholder="🔍 Rechercher..." oninput="renderCompaniesList()" style="max-width:240px" />
+            <button class="btn btn-primary" onclick="openCreateCompany()">+ Nouveau compte</button>
+          </div>
+        </div>
+        <div id="companies-list"></div>
+      </div>
+
+      <!-- STATS -->
+      <div class="page" id="page-stats">
+        <div class="page-header">
+          <div><div class="page-title">📊 Stats</div><div class="page-subtitle" id="stats-subtitle">Team performance overview</div></div>
+        </div>
+        <div id="stats-content"></div>
+      </div>
+
+      <!-- NEW REPORT -->
+      <div class="page" id="page-new-report">
+        <div class="page-header">
+          <div>
+            <div class="page-title">New Report</div>
+            <div class="page-subtitle" id="wiz-subtitle">Assistant de création guidé</div>
+          </div>
+          <button class="btn btn-sm" onclick="showPage('reports')">Annuler</button>
+        </div>
+
+        <!-- Stepper -->
+        <div class="wiz-stepper">
+          <div class="wiz-step active" data-step="1"><span class="wiz-step-num">1</span> Objectif</div>
+          <div class="wiz-step" data-step="2"><span class="wiz-step-num">2</span> Qui ?</div>
+          <div class="wiz-step" data-step="3"><span class="wiz-step-num">3</span> Contexte</div>
+          <div class="wiz-step" data-step="4"><span class="wiz-step-num">4</span> Past Intel</div>
+          <div class="wiz-step" data-step="5"><span class="wiz-step-num">5</span> Rapport</div>
+        </div>
+
+        <div id="form-error" class="alert alert-error" style="display:none"></div>
+
+        <div class="wiz-body">
+
+          <!-- STEP 1 — OBJECTIF -->
+          <div class="wiz-pane active" data-pane="1">
+            <div class="wiz-q">🎯 C'est pour quoi ce rapport ?</div>
+            <div class="wiz-help">Ça oriente toute la génération : profondeur, ton, questions à poser.</div>
+            <div class="wiz-objectives">
+              <div class="wiz-obj" data-obj="first_contact" onclick="selectObjective(this,'first_contact')">
+                <div class="wiz-obj-icon">👋</div><div class="wiz-obj-label">Premier contact</div><div class="wiz-obj-desc">Découvrir et qualifier</div>
+              </div>
+              <div class="wiz-obj" data-obj="prepare_demo" onclick="selectObjective(this,'prepare_demo')">
+                <div class="wiz-obj-icon">🖥</div><div class="wiz-obj-label">Préparer une démo</div><div class="wiz-obj-desc">Convaincre techniquement</div>
+              </div>
+              <div class="wiz-obj" data-obj="rfp" onclick="selectObjective(this,'rfp')">
+                <div class="wiz-obj-icon">📄</div><div class="wiz-obj-label">Appel d'offres</div><div class="wiz-obj-desc">Répondre à un RFP</div>
+              </div>
+              <div class="wiz-obj" data-obj="reactivate" onclick="selectObjective(this,'reactivate')">
+                <div class="wiz-obj-icon">🔄</div><div class="wiz-obj-label">Relancer</div><div class="wiz-obj-desc">Réveiller un deal dormant</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2 — QUI -->
+          <div class="wiz-pane" data-pane="2">
+            <div class="wiz-q">👤 Qui est le contact ?</div>
+            <div class="wiz-help">Colle un profil LinkedIn ou une signature email pour pré-remplir automatiquement.</div>
+            <div class="paste-zone" style="margin-bottom:16px">
+              <textarea id="paste-area" placeholder="Colle ici un profil LinkedIn, une signature email, des notes CRM..." rows="3" onpaste="setTimeout(()=>parseAndFill(document.getElementById('paste-area').value),50)"></textarea>
+              <div id="paste-hint" style="font-size:0.78rem;color:#999;margin-top:4px">Optionnel — colle du texte pour auto-remplir</div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Prénom *</label><input type="text" id="nr-firstname" placeholder="Michael" /></div>
+              <div class="form-group"><label>Nom *</label><input type="text" id="nr-lastname" placeholder="Kaliski" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Poste</label><input type="text" id="nr-role" placeholder="CTO, Head of Networks..." /></div>
+              <div class="form-group"><label>Email</label><input type="email" id="nr-email" placeholder="m.kaliski@company.com" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Entreprise *</label>
+                <input type="text" id="nr-company" placeholder="SWISSto12, Orange, Airbus..." oninput="checkKnownCompany()" />
+                <div id="company-known-hint" class="company-known-hint" style="display:none"></div>
+              </div>
+              <div class="form-group"><label>Pays</label><input type="text" id="nr-country" placeholder="Switzerland..." /></div>
+            </div>
+            <div class="form-group">
+              <label>LinkedIn URL</label>
+              <div style="display:flex;gap:6px">
+                <input type="url" id="nr-linkedin" placeholder="https://linkedin.com/in/..." style="flex:1" />
+                <button type="button" class="btn btn-sm" id="btn-enrich-linkedin" onclick="enrichFromLinkedIn()" title="Enrichir depuis LinkedIn (nécessite clé Anthropic)">🔍 Enrichir</button>
+              </div>
+            </div>
+            <div id="dup-warning" class="dup-warning" style="display:none"></div>
+          </div>
+
+          <!-- STEP 3 — CONTEXTE -->
+          <div class="wiz-pane" data-pane="3">
+            <div class="wiz-q">🎬 Le contexte commercial</div>
+            <div class="wiz-help">Quelle verticale ENENSYS et quel(s) produit(s) on pousse ?</div>
+            <div class="form-row">
+              <div class="form-group"><label>Verticale ENENSYS</label>
+                <select id="nr-vertical">
+                  <option value="">Sélectionner...</option>
+                  <option>Critical Communications</option>
+                  <option>Satellite Networks</option>
+                  <option>Terrestrial Networks</option>
+                  <option>Streaming</option>
+                  <option>Targeted Advertising</option>
+                  <option>Defence &amp; Space</option>
+                  <option>Test &amp; Monitoring</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Stage pipeline</label>
+                <select id="nr-stage">
+                  <option value="prospecting">Prospecting</option>
+                  <option value="qualification">Qualification</option>
+                  <option value="demo">Demo</option>
+                  <option value="proposal">Proposal</option>
+                  <option value="negotiation">Negotiation</option>
+                  <option value="closed_won">Won ✅</option>
+                  <option value="closed_lost">Lost ❌</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Produits ENENSYS pitché(s)</label>
+              <div class="picker-input-wrap">
+                <input type="text" id="nr-offer" placeholder="Cliquer pour choisir dans le catalogue" readonly />
+                <button type="button" class="btn btn-sm" onclick="openProductPicker('nr-offer', true)">📦 Catalogue</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Owner</label><select id="nr-owner"><option value="">Assigner à...</option></select></div>
+              <div class="form-group"><label>Relance prévue</label><input type="date" id="nr-followup" /></div>
+            </div>
+          </div>
+
+          <!-- STEP 4 — PAST INTEL -->
+          <div class="wiz-pane" data-pane="4">
+            <div class="wiz-q">📜 Ce qu'on sait déjà</div>
+            <div class="wiz-help">Ces infos sont injectées dans le prompt comme <strong>faits confirmés</strong>. Le MEDDPICC s'appuiera dessus au lieu de deviner. Plus tu remplis, meilleur le rapport.</div>
+            <div class="form-group"><label>📜 Deals passés (gagnés / perdus)</label>
+              <textarea id="nr-past-deals" rows="2" placeholder="ex : eBox CC vendu en 2021 / Appel d'offres perdu vs Ateme en 2022 (prix)"></textarea>
+            </div>
+            <div class="form-group"><label>🤝 Contacts ENENSYS qui les connaissent</label>
+              <textarea id="nr-past-contacts" rows="2" placeholder="ex : Jean (collègue) connaît leur VP Eng / mail du CTO depuis CCW 2024"></textarea>
+            </div>
+            <div class="form-group"><label>📅 Interactions passées</label>
+              <textarea id="nr-past-interactions" rows="2" placeholder="ex : démo ccBOX au MWC 2025, pas de budget / call janvier, relance Q2"></textarea>
+            </div>
+            <div class="form-group"><label>🧭 Contexte qualitatif</label>
+              <textarea id="nr-past-context" rows="2" placeholder="ex : budget 2026 validé, nouveau CTO arrive, migration 5G en cours"></textarea>
+            </div>
+          </div>
+
+          <!-- STEP 5 — RAPPORT -->
+          <div class="wiz-pane" data-pane="5">
+            <div class="wiz-q">⚙️ Quel niveau de rapport ?</div>
+            <div class="wiz-help">Tous les champs sont remplis quel que soit le niveau — c'est la profondeur qui change.</div>
+            <div class="wiz-levels">
+              <div class="wiz-level" data-level="basic" onclick="selectWizLevel(this,'basic')">
+                <div class="wiz-level-medal">🥉</div><div class="wiz-level-name">Basic</div><div class="wiz-level-desc">Scan rapide · ~4 recherches</div>
+              </div>
+              <div class="wiz-level selected" data-level="medium" onclick="selectWizLevel(this,'medium')">
+                <div class="wiz-level-medal">🥈</div><div class="wiz-level-name">Medium</div><div class="wiz-level-desc">Standard · ~7 recherches + battlecard</div>
+              </div>
+              <div class="wiz-level" data-level="high" onclick="selectWizLevel(this,'high')">
+                <div class="wiz-level-medal">🥇</div><div class="wiz-level-name">High</div><div class="wiz-level-desc">Dossier complet · 12+ recherches + power map</div>
+              </div>
+              <div class="wiz-level" data-level="max" onclick="selectWizLevel(this,'max')">
+                <div class="wiz-level-medal">💎</div><div class="wiz-level-name">Max</div><div class="wiz-level-desc">Dossier ultime · 20+ recherches · 5 sections exclusives</div>
+              </div>
+            </div>
+            <div class="wiz-lang-row">
+              <span style="font-size:0.82rem;font-weight:600">Langue du rapport :</span>
+              <button class="wiz-lang-btn active" id="wiz-lang-fr" onclick="selectWizLang('fr')">🇫🇷 Français</button>
+              <button class="wiz-lang-btn" id="wiz-lang-en" onclick="selectWizLang('en')">🇬🇧 English</button>
+            </div>
+            <!-- Complétude -->
+            <div class="wiz-completeness">
+              <div class="wiz-comp-header"><span>Qualité d'entrée du rapport</span><span id="wiz-comp-pct">0%</span></div>
+              <div class="wiz-comp-bar"><div class="wiz-comp-fill" id="wiz-comp-fill" style="width:0%"></div></div>
+              <div class="wiz-comp-hint" id="wiz-comp-hint">Plus tu fournis d'infos, plus le rapport sera précis.</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Nav buttons -->
+        <div class="wiz-nav">
+          <button class="btn" id="wiz-back" onclick="wizBack()" style="display:none">← Retour</button>
+          <div style="flex:1"></div>
+          <button class="btn btn-primary" id="wiz-next" onclick="wizNext()">Suivant →</button>
+          <button class="btn btn-primary" id="wiz-generate" onclick="generateNewReport()" style="display:none">✦ Générer le rapport</button>
+        </div>
+      </div>
+
+
+
+      <!-- REPORT DETAIL (mix A+B+C) -->
+      <div class="page" id="page-report-detail">
+        <div class="back-link" onclick="showPage('reports')">← Back</div>
+
+        <!-- Thin command header -->
+        <div class="rdx-header">
+          <div class="rdx-id">
+            <div class="rdx-avatar" id="rd-avatar">?</div>
+            <div style="min-width:0">
+              <div class="rdx-name" id="rd-name"></div>
+              <div class="rdx-sub" id="rd-sub"></div>
+              <div class="rdx-badges" id="rd-meta"></div>
+            </div>
+          </div>
+          <div class="rdx-actions">
+            <button class="rdx-icon-btn" id="rd-btn-pin" onclick="togglePin()" title="Pin">☆</button>
+            <button class="rdx-icon-btn" id="rd-btn-archive" onclick="toggleArchive()" title="Archive">📦</button>
+            <button class="rdx-icon-btn" id="rd-btn-export" onclick="exportReportPDF()" title="Export PDF" style="display:none"><i class="ti ti-download"></i></button>
+            <button class="rdx-icon-btn" id="rd-btn-debrief" onclick="openDebrief()" title="Debrief post-RDV" style="display:none"><i class="ti ti-microphone"></i></button>
+            <button class="rdx-icon-btn" id="rd-btn-duplicate" onclick="duplicateReport()" title="Duplicate" style="display:none">⧉</button>
+            <div class="rdx-divider"></div>
+            <button class="rdx-icon-btn danger" onclick="deleteReport()" title="Delete">✕</button>
+            <div class="gen-wrap" style="margin-left:6px;position:relative;display:inline-block">
+              <button class="btn btn-primary btn-sm" id="rd-btn-generate" onclick="toggleGenMenu(event)">✦ Generate ▾</button>
+              <div id="gen-menu" class="gen-menu" style="display:none">
+                <div class="gen-lang-row">
+                  <button class="gen-lang-btn active" id="gen-lang-fr" onclick="setGenLang('fr',event)">🇫🇷 FR</button>
+                  <button class="gen-lang-btn" id="gen-lang-en" onclick="setGenLang('en',event)">🇬🇧 EN</button>
+                </div>
+                <div class="gen-opt" onclick="generateReport(null,'basic');closeGenMenu()">
+                  <div class="gen-opt-title">🥉 Basic</div>
+                  <div class="gen-opt-desc">Quick scan · ~4 searches · all fields, concise</div>
+                </div>
+                <div class="gen-opt" onclick="generateReport(null,'medium');closeGenMenu()">
+                  <div class="gen-opt-title">🥈 Medium</div>
+                  <div class="gen-opt-desc">Standard · ~7 searches · detailed + battlecard</div>
+                </div>
+                <div class="gen-opt" onclick="generateReport(null,'high');closeGenMenu()">
+                  <div class="gen-opt-title">🥇 High</div>
+                  <div class="gen-opt-desc">Deep dossier · 10+ searches · fully sourced</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rd-progress" style="display:none;margin-bottom:14px">
+          <div class="loading-text" id="rd-step" style="color:var(--green-dark)">● Researching...</div>
+          <div class="progress-bar" style="background:#eee"><div class="progress-fill" id="rd-fill" style="width:5%"></div></div>
+        </div>
+        <div id="rd-error" class="alert alert-error" style="display:none;margin-bottom:14px"></div>
+
+        <!-- Dashboard cards -->
+        <div class="rdx-cards" id="rdx-cards"></div>
+
+        <!-- Expanded section -->
+        <div id="rdx-section-content"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- DEBRIEF MODAL -->
+<div class="modal-overlay" id="modal-debrief">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <h3>🎙 Debrief post-RDV</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-debrief').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px">Colle tes notes de réunion. Claude met à jour le MEDDPICC automatiquement avec ce que tu as appris (vrai décideur, objections, budget...).</p>
+      <textarea id="db-notes" rows="6" placeholder="ex : RDV avec le CTO. En fait le vrai décideur budget c'est le COO Marc Petit. Ils ont un projet de migration prévu Q3. Objection sur le prix vs Ateme. Intéressés par une démo ccBOX."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-debrief').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" id="db-run-btn" onclick="runDebrief()">🤖 Analyser & mettre à jour</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE COMPANY MODAL -->
+<div class="modal-overlay" id="modal-create-company">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <h3>🏢 Nouveau compte entreprise</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-create-company').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nom *</label><input type="text" id="cc-name" placeholder="ex: SWISSto12" /></div>
+      <div class="form-row">
+        <div class="form-group"><label>Pays</label><input type="text" id="cc-country" placeholder="Switzerland" /></div>
+        <div class="form-group"><label>Secteur</label><input type="text" id="cc-sector" placeholder="Aerospace" /></div>
+      </div>
+      <div class="form-group"><label>Site web</label><input type="text" id="cc-website" placeholder="swissto12.com" /></div>
+      <div class="form-group"><label>Notes</label><textarea id="cc-notes" rows="3" placeholder="Contexte global, stratégie, points clés..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-create-company').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveNewCompany()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ASSIGN REPORTS TO COMPANY MODAL -->
+<div class="modal-overlay" id="modal-assign-reports">
+  <div class="modal" style="max-width:560px;max-height:80vh;display:flex;flex-direction:column">
+    <div class="modal-header">
+      <h3 id="ar-title">Lier des rapports</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-assign-reports').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="ar-list" style="flex:1;overflow-y:auto;max-height:55vh"></div>
+    <input type="hidden" id="ar-company-id" />
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-assign-reports').classList.remove('open')">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmAssignReports()">Lier la sélection</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT PICKER MODAL -->
+<div class="modal-overlay" id="modal-product-picker">
+  <div class="modal" style="max-width:540px;max-height:80vh;display:flex;flex-direction:column">
+    <div class="modal-header">
+      <h3>📦 Catalogue ENENSYS</h3>
+      <button class="modal-close" onclick="closeProductPicker()">✕</button>
+    </div>
+    <div style="padding:12px 20px 0">
+      <input type="text" id="pp-search" placeholder="Rechercher un produit..." oninput="renderProductPickerList(new Set(Array.from(document.querySelectorAll('.pp-item.selected')).map(x=>x.dataset.prod)))" />
+    </div>
+    <div class="modal-body" id="pp-list" style="flex:1;overflow-y:auto;max-height:50vh"></div>
+    <input type="hidden" id="pp-target" />
+    <input type="hidden" id="pp-multi" />
+    <div class="modal-footer">
+      <button class="btn" onclick="closeProductPicker()">Annuler</button>
+      <button class="btn btn-primary" onclick="confirmProductPicker()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK NOTE MODAL -->
+<div class="modal-overlay" id="modal-quick-note">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <h3 id="qn-title">Quick Note</h3>
+      <button class="modal-close" onclick="document.getElementById('modal-quick-note').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <textarea id="qn-text" rows="4" placeholder="Type your note... (auto-timestamped)"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('modal-quick-note').classList.remove('open')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveQuickNote()">Save Note</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal modal-sm">
+    <div class="modal-confirm-icon" id="confirm-icon">🗑</div>
+    <div class="modal-confirm-title" id="confirm-title">Are you sure?</div>
+    <div class="modal-confirm-desc" id="confirm-desc">This action cannot be undone.</div>
+    <div class="modal-confirm-actions">
+      <button class="btn" id="confirm-cancel-btn" onclick="closeConfirm()">Cancel</button>
+      <button class="btn" id="confirm-ok-btn" onclick="resolveConfirm(true)">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATIONS -->
+<div id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin=""></script>
+<script src="script.js?v=15.1.0"></script>
+</body>
+</html>
